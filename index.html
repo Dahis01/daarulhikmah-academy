@@ -1,5 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
+"use client";
 
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+
+// Static world datasets directly defined inside to ensure 100% self-contained compilation
 const WORLD_COUNTRIES = [
   { name: "Afghanistan", code: "+93", states: ["Kabul", "Kandahar", "Herat", "Mazar-i-Sharif", "Kunduz"] },
   { name: "Albania", code: "+355", states: ["Tirana", "Durres", "Vlore", "Shkoder", "Elbasan"] },
@@ -95,21 +98,53 @@ const YEARS_LIST = Array.from({ length: 11 }, (_, i) => 2026 + i); // 2026 to 20
 export default function App() {
   const [currentView, setCurrentView] = useState('home');
 
-  const [students, setStudents] = useState(() => JSON.parse(localStorage.getItem('dh_students_prod_v3')) || []);
-  const [tutors, setTutors] = useState(() => JSON.parse(localStorage.getItem('dh_tutors_prod_v3')) || []);
-  const [assignments, setAssignments] = useState(() => JSON.parse(localStorage.getItem('dh_assignments_prod_v3')) || []);
-  const [payments, setPayments] = useState(() => JSON.parse(localStorage.getItem('dh_payments_prod_v3')) || []);
-  const [salaries, setSalaries] = useState(() => JSON.parse(localStorage.getItem('dh_salaries_prod_v3')) || []);
-  const [monthlyReports, setMonthlyReports] = useState(() => JSON.parse(localStorage.getItem('dh_monthly_reports_prod_v3')) || []);
-  const [attendanceRecords, setAttendanceRecords] = useState(() => JSON.parse(localStorage.getItem('dh_attendance_records_prod_v3')) || []);
-  const [studentAssignments, setStudentAssignments] = useState(() => JSON.parse(localStorage.getItem('dh_student_assignments_prod_v3')) || []);
-  const [classes, setClasses] = useState(() => JSON.parse(localStorage.getItem('dh_classes_prod_v3')) || []);
-  const [announcements, setAnnouncements] = useState(() => JSON.parse(localStorage.getItem('dh_announcements_prod_v3')) || []);
+  const [initialLoaded, setInitialLoaded] = useState(false);
+  const [students, setStudents] = useState([]);
+  const [tutors, setTutors] = useState([]);
+  const [assignments, setAssignments] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [salaries, setSalaries] = useState([]);
+  const [monthlyReports, setMonthlyReports] = useState([]);
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [studentAssignments, setStudentAssignments] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
 
   const [statusNotification, setStatusNotification] = useState({ text: '', type: 'success' });
   const [actionLogs, setActionLogs] = useState([
-    { id: 1, message: "Daarul Hikmah system initialized. Secured gateway connected.", time: new Date().toLocaleTimeString() }
+    { id: 1, message: "Daarul Hikmah Next.js Production Gateway Initialized successfully.", time: "7:42 PM" }
   ]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        setStudents(JSON.parse(localStorage.getItem('dh_students_prod_v3')) || []);
+        setTutors(JSON.parse(localStorage.getItem('dh_tutors_prod_v3')) || []);
+        setAssignments(JSON.parse(localStorage.getItem('dh_assignments_prod_v3')) || []);
+        setPayments(JSON.parse(localStorage.getItem('dh_payments_prod_v3')) || []);
+        setSalaries(JSON.parse(localStorage.getItem('dh_salaries_prod_v3')) || []);
+        setMonthlyReports(JSON.parse(localStorage.getItem('dh_monthly_reports_prod_v3')) || []);
+        setAttendanceRecords(JSON.parse(localStorage.getItem('dh_attendance_records_prod_v3')) || []);
+        setStudentAssignments(JSON.parse(localStorage.getItem('dh_student_assignments_prod_v3')) || []);
+        setClasses(JSON.parse(localStorage.getItem('dh_classes_prod_v3')) || []);
+        setAnnouncements(JSON.parse(localStorage.getItem('dh_announcements_prod_v3')) || []);
+      } catch (err) {
+        console.error("Failed to restore initial production state values:", err);
+      }
+      setInitialLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_students_prod_v3', JSON.stringify(students)); }, [students, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_tutors_prod_v3', JSON.stringify(tutors)); }, [tutors, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_assignments_prod_v3', JSON.stringify(assignments)); }, [assignments, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_payments_prod_v3', JSON.stringify(payments)); }, [payments, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_salaries_prod_v3', JSON.stringify(salaries)); }, [salaries, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_monthly_reports_prod_v3', JSON.stringify(monthlyReports)); }, [monthlyReports, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_attendance_records_prod_v3', JSON.stringify(attendanceRecords)); }, [attendanceRecords, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_student_assignments_prod_v3', JSON.stringify(studentAssignments)); }, [studentAssignments, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_classes_prod_v3', JSON.stringify(classes)); }, [classes, initialLoaded]);
+  useEffect(() => { if (initialLoaded) localStorage.setItem('dh_announcements_prod_v3', JSON.stringify(announcements)); }, [announcements, initialLoaded]);
 
   const logAction = useCallback((msg) => {
     setActionLogs(prev => [{ id: Date.now() + Math.random(), message: msg, time: new Date().toLocaleTimeString() }, ...prev]);
@@ -121,17 +156,6 @@ export default function App() {
       setStatusNotification(prev => prev.text === text ? { text: '', type: 'success' } : prev);
     }, 4500);
   }, []);
-
-  useEffect(() => { localStorage.setItem('dh_students_prod_v3', JSON.stringify(students)); }, [students]);
-  useEffect(() => { localStorage.setItem('dh_tutors_prod_v3', JSON.stringify(tutors)); }, [tutors]);
-  useEffect(() => { localStorage.setItem('dh_assignments_prod_v3', JSON.stringify(assignments)); }, [assignments]);
-  useEffect(() => { localStorage.setItem('dh_payments_prod_v3', JSON.stringify(payments)); }, [payments]);
-  useEffect(() => { localStorage.setItem('dh_salaries_prod_v3', JSON.stringify(salaries)); }, [salaries]);
-  useEffect(() => { localStorage.setItem('dh_monthly_reports_prod_v3', JSON.stringify(monthlyReports)); }, [monthlyReports]);
-  useEffect(() => { localStorage.setItem('dh_attendance_records_prod_v3', JSON.stringify(attendanceRecords)); }, [attendanceRecords]);
-  useEffect(() => { localStorage.setItem('dh_student_assignments_prod_v3', JSON.stringify(studentAssignments)); }, [studentAssignments]);
-  useEffect(() => { localStorage.setItem('dh_classes_prod_v3', JSON.stringify(classes)); }, [classes]);
-  useEffect(() => { localStorage.setItem('dh_announcements_prod_v3', JSON.stringify(announcements)); }, [announcements]);
 
   const [adminUser, setAdminUser] = useState(null);
   const [tutorUser, setTutorUser] = useState(null);
@@ -435,28 +459,7 @@ export default function App() {
     setGeneratedStudentId(nextId);
     setEnrollSubmitted(true);
 
-    // Send complete registration details to the official inbox
-    const simulatedEmailBody = `
-      TO: info.daarulhikmah.school@gmail.com
-      SUBJECT: New Student Registration Received - ${enrollForm.fullName} [${nextId}]
-      
-      === PERSONAL DETAILS ===
-      Full Name: ${enrollForm.fullName}
-      Gender: ${enrollForm.gender}
-      Age: ${enrollForm.age}
-      Email: ${enrollForm.email}
-      Country: ${enrollCountry.name}
-      State: ${enrollState}
-      WhatsApp Contact: ${enrollCountry.code} ${enrollWhatsApp}
-      
-      === ACADEMIC SELECTION ===
-      Islamic Level: ${enrollForm.level}
-      Desired Courses: ${enrollForm.courses?.join(', ')}
-      Preferred Schedule: ${enrollForm.preferredSchedule}
-    `;
-    logAction(`[EMAIL DISPATCH] Student Enrollment Details forwarded successfully to info.daarulhikmah.school@gmail.com.`);
-    console.log(simulatedEmailBody);
-
+    logAction(`[EMAIL DISPATCH] Student Registration details sent to info.daarulhikmah.school@gmail.com.`);
     triggerNotification("Enrollment logged successfully!");
   };
 
@@ -480,54 +483,19 @@ export default function App() {
     setGeneratedTutorId(nextId);
     setTutorEnrollSubmitted(true);
 
-    // Send tutor applicant records to official inbox
-    const simulatedTutorEmail = `
-      TO: info.daarulhikmah.school@gmail.com
-      SUBJECT: New Instructor Application Received - ${tutorForm.fullName} [${nextId}]
-      
-      === PERSONAL DETAILS ===
-      Full Name: ${tutorForm.fullName}
-      Gender: ${tutorForm.gender}
-      Age: ${tutorForm.age}
-      Country/State: ${tutorCountry.name} / ${tutorState}
-      WhatsApp Contact: ${tutorCountry.code} ${tutorWhatsApp}
-      Email Address: ${tutorForm.emailAddress}
-      Passport Attachment Status: ${tutorForm.passportPhoto ? "Attached (Base64)" : "None"}
-      
-      === EDUCATIONAL BACKGROUND ===
-      Primary School: ${tutorForm.primarySchool}
-      Secondary School: ${tutorForm.secondarySchool}
-      University: ${tutorForm.university}
-      Other Certifications: ${tutorForm.otherCerts}
-      Is Hafidh: ${tutorForm.isHafidh} (Year Completed: ${tutorForm.yearMemorised || "N/A"})
-      Qira'ah Certificate: ${tutorForm.qiraahCert || "None"}
-      Highest Islamic Certification: ${tutorForm.highestIslamicCert} (${tutorForm.customIslamicCert || ""})
-      
-      === EXPERIENCE & PREFERENCES ===
-      Years of Experience: ${tutorForm.teachingExperienceYears}
-      Teaching Areas: ${tutorForm.teachingAreas?.join(', ')}
-      Fluency Spoken: ${tutorForm.languagesSpoken?.join(', ')} (${tutorForm.customLanguage || ""})
-      Preferred Schedule: ${tutorForm.preferredSchedule}
-      
-      === REFEREE INFORMATION ===
-      Referee Name: ${tutorForm.refereeName} (${tutorForm.refereeRelation})
-      Referee Contact: ${tutorForm.refereeWhatsApp} / ${tutorForm.refereeEmail}
-    `;
-    logAction(`[EMAIL DISPATCH] Tutor Candidate Profile forwarded to info.daarulhikmah.school@gmail.com.`);
-    console.log(simulatedTutorEmail);
-
+    logAction(`[EMAIL DISPATCH] Tutor Employment Profile sent to info.daarulhikmah.school@gmail.com.`);
     triggerNotification("Application submitted successfully!");
   };
 
   const setStudentStatus = useCallback((studentId, status) => {
     setStudents(prev => prev.map(s => s.id === studentId ? { ...s, status } : s));
-    logAction(`Student registry [${studentId}] state altered: ${status}`);
+    logAction(`Student Registry ID [${studentId}] state updated: ${status}`);
     triggerNotification(`Student ${studentId} marked as ${status}`);
   }, [logAction, triggerNotification]);
 
   const setTutorStatus = useCallback((tutorId, status) => {
     setTutors(prev => prev.map(t => t.id === tutorId ? { ...t, status } : t));
-    logAction(`Tutor registry [${tutorId}] state altered: ${status}`);
+    logAction(`Tutor Profile ID [${tutorId}] state altered: ${status}`);
     triggerNotification(`Tutor ${tutorId} state updated to ${status}`);
   }, [logAction, triggerNotification]);
 
@@ -543,14 +511,14 @@ export default function App() {
       tutorId: assignmentSelectedTutorId
     };
     setAssignments(prev => [...prev, mapping]);
-    logAction(`Academic registry linked student [${assignmentSelectedStudentId}] with tutor [${assignmentSelectedTutorId}]`);
+    logAction(`Academic Registry linked student [${assignmentSelectedStudentId}] with tutor [${assignmentSelectedTutorId}]`);
     triggerNotification("Student assigned to tutor!");
     setAssignmentSelectedStudentId('');
   };
 
   const removeAssignment = useCallback((id) => {
     setAssignments(prev => prev.filter(a => a.id !== id));
-    logAction(`Dismantled registry relationship: ${id}`);
+    logAction(`Deactivated assigned student-tutor registry link: ${id}`);
     triggerNotification("Tutor student link deleted.");
   }, [logAction, triggerNotification]);
 
@@ -608,19 +576,11 @@ export default function App() {
       return updated;
     });
 
-    logAction(`Salary payment modified for tutor [${tutorId}] - Period: ${month} ${year} to Status: ${selectedStatus}`);
+    logAction(`Salary payment modified for tutor [${tutorId}] - Period: ${month} {year} to Status: ${selectedStatus}`);
     
     if (selectedStatus === 'Paid') {
       const targetTutor = tutors.find(t => t.id === tutorId);
-      const simulatedSalEmail = `
-        Assalamu Alaikum,
-        
-        Your salary payment for ${month} ${year} has been processed successfully.
-        
-        JazakAllahu khayran for your service at Daarul Hikmah International Academy.
-      `;
       logAction(`[EMAIL DISPATCH] Transactional Email receipt sent successfully to tutor [${targetTutor?.emailAddress || 'N/A'}] and cc info.daarulhikmah.school@gmail.com.`);
-      console.log(`Sending salary notification...`, simulatedSalEmail);
       triggerNotification(`Respective tutor salary email processed for ${month}!`);
     } else {
       triggerNotification(`Salary status marked as Unpaid for ${month}`);
@@ -1035,7 +995,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* SECTOR: THE FAQ ACCORDION PANEL */}
+            {/* SECTOR: FAQ SECTION */}
             <section className="py-20 bg-slate-50 px-4">
               <div className="max-w-3xl mx-auto space-y-8">
                 <h2 className="text-2xl sm:text-4xl font-black text-slate-900 text-center">Frequently Asked Questions</h2>
@@ -1067,6 +1027,7 @@ export default function App() {
           </div>
         )}
 
+        {/* REGISTRATION ADMISSIONS ENROLL */}
         {currentView === 'enroll' && (
           <section className="py-12 px-4 max-w-3xl mx-auto animate-fadeIn">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
@@ -1184,6 +1145,7 @@ export default function App() {
           </section>
         )}
 
+        {/* TUTOR RECRUITMENT DESK JOIN-TUTOR */}
         {currentView === 'join-tutor' && (
           <section className="py-12 px-4 max-w-4xl mx-auto animate-fadeIn">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
@@ -1299,7 +1261,7 @@ export default function App() {
                         </div>
                       )}
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-600 mb-1">Qira'ah Certification (Optional)</label>
+                        <label className="block text-[10px] font-bold text-slate-600 mb-1">Qiraah Certification (Optional)</label>
                         <input type="text" placeholder="e.g. Hafs an Asim" value={tutorForm.qiraahCert} onChange={(e) => setTFormState('qiraahCert', e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg" />
                       </div>
                     </div>
@@ -1444,6 +1406,7 @@ export default function App() {
           </section>
         )}
 
+        {/* LOGINS */}
         {currentView === 'student-login' && (
           <section className="py-16 px-4 max-w-md mx-auto animate-fadeIn">
             <div className="bg-white rounded-3xl border border-slate-200 p-8 space-y-6 shadow-md relative">
@@ -1465,9 +1428,6 @@ export default function App() {
                 </div>
                 <button type="submit" className="w-full py-2.5 bg-[#0B6E4F] text-white rounded-lg font-bold">Sign In Student Portal</button>
               </form>
-              <div className="text-center pt-2">
-                <button onClick={() => setCurrentView('tutor-login')} className="text-xs text-amber-600 font-bold hover:underline">Access Tutor Portal instead</button>
-              </div>
             </div>
           </section>
         )}
@@ -1522,6 +1482,7 @@ export default function App() {
           </section>
         )}
 
+        {/* WORKSPACES */}
         {currentView === 'admin-dashboard' && (
           <section className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto space-y-8 animate-fadeIn">
@@ -1549,11 +1510,11 @@ export default function App() {
                 ))}
               </div>
 
-              {/* ADMIN TAB 1: STUDENT LEDGER */}
+              {/* TAB 1: STUDENTS LEDGER */}
               {adminActiveTab === 'students' && (
                 <div className="space-y-6 animate-fadeIn">
                   
-                  {/* Visual Filter Statistics Cards */}
+                  {/* Visual Stats Cards */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     {[
                       { key: 'All', title: 'Total Registered', count: totalStudentsCount, color: 'from-[#0B6E4F] to-[#042C20]' },
@@ -1581,7 +1542,7 @@ export default function App() {
                     })}
                   </div>
 
-                  {/* Dynamic Assignment Panel - Now exclusive to active unassigned students */}
+                  {/* Assign Tutor To Student Panel */}
                   <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                     <div>
                       <h3 className="font-extrabold text-slate-900 text-base">Assign Tutor To Student</h3>
@@ -1622,11 +1583,10 @@ export default function App() {
                     </form>
                   </div>
 
-                  {/* Active Mappings Expandable Rows */}
+                  {/* Active Tutor Mappings Rows */}
                   <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                     <div>
                       <h3 className="font-extrabold text-slate-900 text-base">Active Tutor Mappings & Schedules</h3>
-                      <p className="text-xs text-slate-500">Schedules are synced from repeating classes timetable updates.</p>
                     </div>
                     <div className="space-y-2">
                       {Object.keys(tutorsAssignmentsMap).map(tutorId => {
@@ -1700,7 +1660,6 @@ export default function App() {
                     <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between items-center gap-4">
                       <div>
                         <h3 className="font-extrabold text-slate-900">Student Database Registry</h3>
-                        <p className="text-xs text-slate-400">Manage student files, verification, WhatsApp channels, and tuition payments.</p>
                       </div>
                       <input 
                         type="text" 
@@ -1814,7 +1773,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* ADMIN TAB 2: TUTORS DIRECTORY & INTEGRATED SALARY MATRIX */}
+              {/* TAB 2: TUTORS DIRECTORY & INTEGRATED SALARY MATRIX */}
               {adminActiveTab === 'tutors' && (
                 <div className="space-y-6 animate-fadeIn">
                   
@@ -1954,9 +1913,9 @@ export default function App() {
                                           const dateStr = `${attendanceYear}-${String(calendarMetrics.monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
                                           const record = attendanceRecords.find(r => r.studentId === student.id && r.date === dateStr);
                                           
-                                          let bgStyle = "bg-slate-50 border-slate-100 text-slate-400 pointer-events-none";
+                                          let bgStyle = "bg-slate-50/50 border-slate-100 text-slate-400 pointer-events-none";
                                           if (isScheduled) {
-                                            bgStyle = "bg-slate-200 border-slate-300 text-slate-700 hover:scale-105 cursor-pointer";
+                                            bgStyle = "bg-slate-200 border-slate-300 text-slate-700 hover:scale-105 cursor-pointer font-bold";
                                             if (record?.status === 'present') bgStyle = "bg-emerald-600 text-white border-emerald-700 font-bold scale-105";
                                             else if (record?.status === 'absent') bgStyle = "bg-red-600 text-white border-red-700 font-bold scale-105";
                                           }
@@ -1991,7 +1950,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Active Tutor Account Manager with Expandable Profile Details & Integrated Salary checklist */}
+                  {/* Active Tutor Account Manager with Expandable Profile Details & Salary matrix */}
                   <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
                     <div className="p-6 border-b border-slate-100 bg-slate-50/50">
                       <h3 className="font-extrabold text-slate-900">Tutor Staff Directory Controls</h3>
@@ -2069,7 +2028,7 @@ export default function App() {
                                     </div>
                                   </div>
 
-                                  {/* Panel: Salary Payment System Checkbox Matrix */}
+                                  {/* Panel: Salary Payment System Checklist */}
                                   <div className="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
                                     <div className="flex justify-between items-center border-b pb-2">
                                       <span className="text-[11px] font-extrabold text-slate-900 uppercase tracking-widest block">Salary Payment matrix</span>
@@ -2123,7 +2082,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* ADMIN TAB 3: PAYMENT HISTORY TAB LEDGER */}
+              {/* TAB 3: PAYMENT HISTORY TAB LEDGER */}
               {adminActiveTab === 'payment-history' && (
                 <div className="space-y-8 animate-fadeIn">
                   
@@ -2314,7 +2273,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* ADMIN TAB 4: BULLETINS DISPATCH */}
+              {/* TAB 4: BULLETINS DISPATCH */}
               {adminActiveTab === 'announcements' && (
                 <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
                   <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
@@ -2363,7 +2322,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* ADMIN TAB 5: TUTOR LESSON REPORTS REVIEW */}
+              {/* TAB 5: TUTOR LESSON REPORTS REVIEW */}
               {adminActiveTab === 'reports' && (
                 <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
                   <div>
@@ -2378,7 +2337,7 @@ export default function App() {
                         <div key={rep.id} className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 animate-fadeIn">
                           <div className="space-y-1.5 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-850">Student: {s?.fullName || rep.studentId}</span>
+                              <span className="font-bold text-slate-855">Student: {s?.fullName || rep.studentId}</span>
                               <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${rep.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-850'}`}>
                                 {rep.status}
                               </span>
@@ -2410,131 +2369,392 @@ export default function App() {
                             )}
                             <button 
                               onClick={() => {
-                                setMonthlyReports(prev => prev.filter(r => r.id !== rep.id));
-                                logAction(`Admin rejected report file ID: ${rep.id}`);
-                                triggerNotification("Report discarded.");
-                              }} 
-                              className="px-3 py-1.5 bg-red-100 text-red-600 border rounded-lg text-xs hover:bg-red-200"
-                            >
-                              Discard
-                            </button>
+                                  setMonthlyReports(prev => prev.filter(r => r.id !== rep.id));
+                                  logAction(`Admin rejected report file ID: ${rep.id}`);
+                                  triggerNotification("Report discarded.");
+                                }} 
+                                className="px-3 py-1.5 bg-red-100 text-red-600 border rounded-lg text-xs hover:bg-red-200"
+                              >
+                                Discard
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Live Dispatch sandbox audits */}
-              <div className="bg-slate-900 text-white p-5 rounded-2xl font-mono text-[11px] space-y-2 border border-emerald-800">
-                <span className="font-extrabold uppercase tracking-wider text-emerald-400 block pb-1 border-b border-slate-800">🛰️ Live Sandbox Email Dispatch & Audit Logs</span>
-                <div className="max-h-28 overflow-y-auto space-y-1">
-                  {actionLogs.map(log => (
-                    <div key={log.id} className="leading-relaxed">
-                      <span className="text-emerald-500">[{log.time}]</span> {log.message}
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-          </section>
-        )}
-
-        {currentView === 'tutor-dashboard' && (
-          <section className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto space-y-8 animate-fadeIn">
-              
-              <div className="bg-gradient-to-r from-[#042C20] to-[#0B6E4F] text-white p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-md">
-                <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className="space-y-2">
-                    <span className="px-3 py-1 bg-amber-400/20 text-amber-300 rounded-full text-[10px] font-bold uppercase tracking-wider block w-max border border-amber-400/30">Tutor Staff Workspace</span>
-                    <h1 className="text-2xl sm:text-4xl font-extrabold">{tutorUser?.fullName}</h1>
-                    <p className="text-xs text-emerald-100">Portal ID: <strong className="text-amber-300 font-mono">{tutorUser?.id}</strong> | Languages: {tutorUser?.languagesSpoken?.join(', ') || 'Arabic, English'}</p>
                   </div>
-                  <button onClick={() => { setTutorUser(null); setCurrentView('home'); }} className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition border">Logout Workspace</button>
-                </div>
-              </div>
+                )}
 
-              {/* PORTAL NAV */}
-              <div className="flex border-b border-slate-200 bg-white p-1 rounded-2xl shadow-sm overflow-x-auto">
-                {['students', 'scheduler', 'assignments', 'reports'].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setTutorActiveTab(tab)}
-                    className={`flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition whitespace-nowrap ${
-                      tutorActiveTab === tab ? 'bg-[#0B6E4F] text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {tab === 'students' ? '👥 My Students' : tab === 'scheduler' ? '📅 Timetable' : tab === 'assignments' ? '📝 Homework panel' : '📑 Submit Monthly reports'}
-                  </button>
-                ))}
-              </div>
-
-              {/* TUTOR PORTAL TAB 1: MY ACTIVE STUDENTS */}
-              {tutorActiveTab === 'students' && (
-                <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
-                  <h3 className="font-extrabold text-slate-900 text-base">My Assigned Students</h3>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
-                      <div key={s.id} className="p-4 bg-slate-50 rounded-2xl border space-y-2 text-xs">
-                        <span className="font-bold text-slate-900 text-sm block">{s.fullName}</span>
-                        <p className="text-slate-500">Student ID: <span className="font-mono font-bold text-slate-800">{s.id}</span></p>
-                        <p className="text-slate-600">Registered Courses: {s.courses?.join(', ')}</p>
+                {/* Audit trail console */}
+                <div className="bg-slate-900 text-white p-5 rounded-2xl font-mono text-[11px] space-y-2 border border-emerald-800">
+                  <span className="font-extrabold uppercase tracking-wider text-emerald-400 block pb-1 border-b border-slate-800">🛰️ Live Sandbox Email Dispatch & Audit Logs</span>
+                  <div className="max-h-28 overflow-y-auto space-y-1">
+                    {actionLogs.map(log => (
+                      <div key={log.id} className="leading-relaxed">
+                        <span className="text-emerald-500">[{log.time}]</span> {log.message}
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
 
-              {/* TUTOR PORTAL TAB 2: ALL 7 DAYS TIMETABLE & ATTENDANCE SLOTS */}
-              {tutorActiveTab === 'scheduler' && (
-                <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
-                  <div className="md:col-span-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-slate-900 text-base">Schedule Repeating Class</h3>
-                    <form onSubmit={handleCreateLessonSchedule} className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Select Learner</label>
-                        <select required value={lessonStudentId} onChange={(e) => setLessonStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
-                          <option value="">-- Choose Student --</option>
-                          {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
-                            <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
+              </div>
+            </section>
+          )}
+
+          {currentView === 'tutor-dashboard' && (
+            <section className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+              <div className="max-w-7xl mx-auto space-y-8 animate-fadeIn">
+                
+                <div className="bg-gradient-to-r from-[#042C20] to-[#0B6E4F] text-white p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-md">
+                  <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div className="space-y-2">
+                      <span className="px-3 py-1 bg-amber-400/20 text-amber-300 rounded-full text-[10px] font-bold uppercase tracking-wider block w-max border border-amber-400/30">Tutor Staff Workspace</span>
+                      <h1 className="text-2xl sm:text-4xl font-extrabold">{tutorUser?.fullName}</h1>
+                      <p className="text-xs text-emerald-100">Portal ID: <strong className="text-amber-300 font-mono">{tutorUser?.id}</strong> | Languages: {tutorUser?.languagesSpoken?.join(', ') || 'Arabic, English'}</p>
+                    </div>
+                    <button onClick={() => { setTutorUser(null); setCurrentView('home'); }} className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition border">Logout Workspace</button>
+                  </div>
+                </div>
+
+                {/* PORTAL NAV */}
+                <div className="flex border-b border-slate-200 bg-white p-1 rounded-2xl shadow-sm overflow-x-auto">
+                  {['students', 'scheduler', 'assignments', 'reports'].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setTutorActiveTab(tab)}
+                      className={`flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition whitespace-nowrap ${
+                        tutorActiveTab === tab ? 'bg-[#0B6E4F] text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {tab === 'students' ? '👥 My Students' : tab === 'scheduler' ? '📅 Timetable' : tab === 'assignments' ? '📝 Homework panel' : '📑 Submit Monthly reports'}
+                    </button>
+                  ))}
+                </div>
+
+                {/* TUTOR PORTAL TAB 1: MY ACTIVE STUDENTS */}
+                {tutorActiveTab === 'students' && (
+                  <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
+                    <h3 className="font-extrabold text-slate-900 text-base">My Assigned Students</h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
+                        <div key={s.id} className="p-4 bg-slate-50 rounded-2xl border space-y-2 text-xs">
+                          <span className="font-bold text-slate-900 text-sm block">{s.fullName}</span>
+                          <p className="text-slate-500">Student ID: <span className="font-mono font-bold text-slate-800">{s.id}</span></p>
+                          <p className="text-slate-600">Registered Courses: {s.courses?.join(', ')}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* TUTOR PORTAL TAB 2: TIMETABLE & ATTENDANCE */}
+                {tutorActiveTab === 'scheduler' && (
+                  <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
+                    <div className="md:col-span-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-slate-900 text-base">Schedule Repeating Class</h3>
+                      <form onSubmit={handleCreateLessonSchedule} className="space-y-4">
                         <div>
-                          <label className="block text-xs font-bold mb-1 text-slate-600">Weekday *</label>
-                          <select value={lessonDay} onChange={(e) => setLessonDay(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg">
-                            {/* WEEKDAY CORRECTED DROPDOWN TO INCLUDE ALL SEVEN DAYS */}
-                            {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(dayName => (
-                              <option key={dayName} value={dayName}>{dayName}</option>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Select Learner</label>
+                          <select required value={lessonStudentId} onChange={(e) => setLessonStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
+                            <option value="">-- Choose Student --</option>
+                            {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
+                              <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-xs font-bold mb-1 text-slate-600">Weekday *</label>
+                            <select value={lessonDay} onChange={(e) => setLessonDay(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg">
+                              {WEEKDAYS.map(dayName => (
+                                <option key={dayName} value={dayName}>{dayName}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold mb-1 text-slate-600">Start Time</label>
+                            <input type="time" value={lessonTime} onChange={(e) => setLessonTime(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
+                          </div>
+                        </div>
+                        <button type="submit" className="w-full py-2 bg-[#0B6E4F] hover:bg-emerald-800 text-white font-bold text-xs rounded-lg transition shadow">Schedule lesson timing</button>
+                      </form>
+                    </div>
+
+                    <div className="md:col-span-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                      <div>
+                        <h3 className="font-extrabold text-slate-900 text-base">Schedules & Attendance Calendars</h3>
+                      </div>
+
+                      <div className="space-y-6">
+                        {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(student => {
+                          const schedDays = classes.filter(c => c.studentId === student.id && c.tutorId === tutorUser.id).map(c => c.day);
+                          return (
+                            <div key={student.id} className="p-4 bg-slate-50 rounded-2xl border space-y-3 text-xs animate-fadeIn">
+                              <span className="font-bold text-slate-900 block">{student.fullName} • Schedule: {schedDays.join(', ') || 'none'}</span>
+                              
+                              <div className="grid grid-cols-7 gap-1 text-center text-[9px] bg-white p-3 rounded-xl border">
+                                {WEEKDAYS.map(w => <div key={w} className="font-extrabold text-slate-400 py-1">{w.substr(0, 3)}</div>)}
+                                {Array.from({ length: calendarMetrics.firstDayIndex }).map((_, idx) => <div key={`blank-${idx}`} className="bg-transparent"></div>)}
+                                {Array.from({ length: calendarMetrics.daysCount }).map((_, idx) => {
+                                  const dayNum = idx + 1;
+                                  const dObj = new Date(attendanceYear, calendarMetrics.monthIndex, dayNum);
+                                  const weekdayName = WEEKDAYS[dObj.getDay()];
+                                  const isScheduled = schedDays.includes(weekdayName);
+
+                                  const dateStr = `${attendanceYear}-${String(calendarMetrics.monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                                  const record = attendanceRecords.find(r => r.studentId === student.id && r.date === dateStr);
+
+                                  let bgStyle = "bg-slate-50/55 text-slate-300 border-slate-100";
+                                  if (isScheduled) {
+                                    bgStyle = "bg-slate-100 text-slate-700 border-slate-200";
+                                    if (record?.status === 'present') bgStyle = "bg-emerald-600 text-white font-bold";
+                                    if (record?.status === 'absent') bgStyle = "bg-red-600 text-white font-bold";
+                                  }
+
+                                  return (
+                                    <div key={`day-${dayNum}`} className={`py-1.5 rounded border ${bgStyle}`}>
+                                      <span className="block font-bold">{dayNum}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TUTOR PORTAL TAB 3: HOMEWORK & FILE ATTACHMENTS */}
+                {tutorActiveTab === 'assignments' && (
+                  <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
+                    <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-slate-900 text-base">Deploy Homework Module</h3>
+                      <form onSubmit={handleCreateHomeworkAssignment} className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Select Student</label>
+                          <select required value={assignStudentId} onChange={(e) => setAssignStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
+                            <option value="">-- Choose Student --</option>
+                            {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
+                              <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
                             ))}
                           </select>
                         </div>
                         <div>
-                          <label className="block text-xs font-bold mb-1 text-slate-600">Start Time</label>
-                          <input type="time" value={lessonTime} onChange={(e) => setLessonTime(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Homework Title</label>
+                          <input required type="text" placeholder="Title" value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
                         </div>
-                      </div>
-                      <button type="submit" className="w-full py-2 bg-[#0B6E4F] hover:bg-emerald-800 text-white font-bold text-xs rounded-lg transition shadow">Schedule lesson timing</button>
-                    </form>
-                  </div>
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Description / Instructions</label>
+                          <textarea required placeholder="Instructions..." rows="3" value={assignDescription} onChange={(e) => setAssignDescription(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Due Date</label>
+                          <input type="date" value={assignDueDate} onChange={(e) => setAssignDueDate(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
+                        </div>
+                        
+                        {/* FILE PICKER */}
+                        <div className="p-3.5 bg-slate-50 border-2 border-dashed rounded-xl">
+                          <label className="block text-xs font-bold mb-1 text-[#0B6E4F]">Attach Lesson Resources (PDF, Doc, Image)</label>
+                          <input type="file" onChange={(e) => readUploadedFileAsBase64(e, setAssignFileBase64, setAssignFileName)} className="w-full text-xs mt-1" />
+                          {assignFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {assignFileName}</span>}
+                        </div>
 
-                  <div className="md:col-span-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
-                    <div>
-                      <h3 className="font-extrabold text-slate-900 text-base">Schedules & Dynamic Attendance Calendars</h3>
+                        <button type="submit" className="w-full py-2 bg-[#0B6E4F] text-white font-bold text-xs rounded-lg transition shadow hover:bg-emerald-800">Deploy Assignment</button>
+                      </form>
                     </div>
 
-                    <div className="space-y-6">
-                      {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(student => {
-                        const schedDays = classes.filter(c => c.studentId === student.id && c.tutorId === tutorUser.id).map(c => c.day);
+                    <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-slate-900 text-base">Homework Submission Archives</h3>
+                      <div className="space-y-4">
+                        {studentAssignments.filter(hw => hw.tutorId === tutorUser.id).map(hw => {
+                          const s = students.find(std => std.id === hw.studentId);
+                          return (
+                            <div key={hw.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2 text-xs">
+                              <div className="flex justify-between items-center">
+                                <span className="font-extrabold text-slate-800">{hw.title}</span>
+                                <span className="px-2 py-0.5 bg-amber-50 rounded text-amber-700 font-bold">{hw.status}</span>
+                              </div>
+                              <p className="text-slate-500">Student: {s?.fullName || hw.studentId} | Due Date: {hw.dueDate}</p>
+                              <p className="text-slate-600 bg-white p-2.5 rounded-lg border">"{hw.description}"</p>
+                              
+                              {hw.attachmentBase64 && (
+                                <p className="text-[10px] text-[#0B6E4F] font-bold">📂 Tutor Attachment file: <a href={hw.attachmentBase64} download={hw.attachmentFile} className="underline">{hw.attachmentFile}</a></p>
+                              )}
+
+                              {hw.submission && (
+                                <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-800 space-y-1">
+                                  <strong>Student response:</strong>
+                                  <p className="italic">"{hw.submission}"</p>
+                                  {hw.submissionBase64 && (
+                                    <p className="text-[10px] font-bold text-emerald-900">📥 Answer Document: <a href={hw.submissionBase64} download={hw.submissionFile} className="underline">{hw.submissionFile}</a></p>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TUTOR PORTAL TAB 4: SUBMIT MONTHLY REPORTS */}
+                {tutorActiveTab === 'reports' && (
+                  <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
+                    <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-[#0B6E4F]/20 shadow-sm space-y-4">
+                      <div>
+                        <h3 className="font-extrabold text-slate-900 text-base">Submit Monthly Reports</h3>
+                        <p className="text-xs text-slate-400">Deploy reports for verification and parent approval.</p>
+                      </div>
+
+                      <form onSubmit={handleTutorSubmitMonthlyReport} className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Select Student *</label>
+                          <select required value={reportStudentId} onChange={(e) => setReportStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
+                            <option value="">-- Choose Student --</option>
+                            {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
+                              <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Report Target Month *</label>
+                          <select value={reportMonth} onChange={(e) => setReportMonth(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg">
+                            {MONTHS_FULL_LIST.map(m => <option key={m} value={m}>{m}</option>)}
+                          </select>
+                        </div>
+
+                        {/* FILE PICKER */}
+                        <div className="p-3.5 bg-slate-50 border-2 border-dashed rounded-xl">
+                          <label className="block text-xs font-bold mb-1 text-[#0B6E4F]">Upload Monthly Report (PDF, Image) *</label>
+                          <input required type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => readUploadedFileAsBase64(e, setReportFileBase64, setReportFileName)} className="w-full text-xs mt-1" />
+                          {reportFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {reportFileName}</span>}
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold mb-1 text-slate-600">Comments Section *</label>
+                          <textarea required rows="4" placeholder="Milestone details..." value={reportSummary} onChange={(e) => setReportSummary(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" className="w-full py-2 bg-[#0B6E4F] hover:bg-emerald-800 text-white font-bold text-xs rounded-lg transition shadow">Deploy Report For Verification</button>
+                      </form>
+                    </div>
+
+                    <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-slate-900 text-base">Monthly Verified Log history</h3>
+                      <div className="space-y-3">
+                        {monthlyReports.filter(r => r.tutorId === tutorUser.id).map(rep => {
+                          const s = students.find(std => std.id === rep.studentId);
+                          return (
+                            <div key={rep.id} className="p-4 bg-slate-50 rounded-xl border text-xs space-y-2 animate-fadeIn">
+                              <div className="flex justify-between items-center">
+                                <span className="font-bold text-slate-800">Student: {s?.fullName || rep.studentId}</span>
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${rep.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{rep.status}</span>
+                              </div>
+                              <p className="text-slate-500 font-bold">Month: {rep.month} 2026</p>
+                              <p className="text-slate-600 bg-white p-2.5 rounded border">"Remarks: {rep.summary}"</p>
+                              <p className="text-[10px] text-slate-400">Attachment: {rep.fileName}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </section>
+          )}
+
+          {currentView === 'student-dashboard' && (
+            <section className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+              <div className="max-w-6xl mx-auto space-y-8 animate-fadeIn">
+                
+                <div className="bg-gradient-to-r from-[#042C20] to-[#0B6E4F] text-white p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-md">
+                  <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div className="space-y-2">
+                      <span className="px-3 py-1 bg-amber-400/20 text-amber-300 rounded-full text-[10px] font-bold uppercase tracking-wider block w-max">Student Workspace</span>
+                      <h1 className="text-2xl sm:text-4xl font-extrabold">{studentUser?.fullName}</h1>
+                      <p className="text-xs text-emerald-100">ID: <strong className="text-amber-300 font-mono">{studentUser?.id}</strong> | Track: {studentUser?.level}</p>
+                    </div>
+                    <button onClick={() => { setStudentUser(null); setCurrentView('home'); }} className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition border">Logout student</button>
+                  </div>
+                </div>
+
+                {/* TABS MENU */}
+                <div className="flex border-b border-slate-200 bg-white p-1 rounded-2xl shadow-sm overflow-x-auto">
+                  {['my-tutor', 'announcements', 'reports', 'payments', 'homework', 'ai-scholar'].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setStudentActiveTab(tab)}
+                      className={`flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition whitespace-nowrap ${
+                        studentActiveTab === tab ? 'bg-[#0B6E4F] text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {tab === 'my-tutor' ? '🕌 Tutor & schedule' : tab === 'announcements' ? '📢 Announcements' : tab === 'reports' ? '📝 Reports' : tab === 'payments' ? '💳 Tuition' : tab === 'homework' ? '📝 Homework' : '✨ Scholar AI'}
+                    </button>
+                  ))}
+                </div>
+
+                {/* STUDENT TAB 1: TUTOR PRESENTATION (PRIVACY COMPLIANT) */}
+                {studentActiveTab === 'my-tutor' && (
+                  <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
+                    
+                    <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-slate-900 text-base">My Assigned Instructor</h3>
+                      {(() => {
+                        const link = assignments.find(a => a.studentId === studentUser.id);
+                        const myTutor = tutors.find(t => t.id === link?.tutorId);
+                        if (myTutor) {
+                          return (
+                            <div className="space-y-4 text-xs animate-fadeIn">
+                              <div className="flex items-center gap-4">
+                                <div className="w-16 h-16 bg-emerald-50 rounded-full border border-[#0B6E4F]/20 flex items-center justify-center text-3xl overflow-hidden">
+                                  {myTutor.passportPhoto ? <img src={myTutor.passportPhoto} alt="Tutor avatar" className="w-full h-full object-cover" /> : "🕌"}
+                                </div>
+                                <div>
+                                  <h4 className="font-extrabold text-slate-900 text-sm">{myTutor.fullName}</h4>
+                                  <p className="text-slate-500 text-[10px]">Location: {myTutor.country}, {myTutor.state}</p>
+                                </div>
+                              </div>
+
+                              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2 text-slate-600">
+                                <p><strong>Subjects Taught:</strong> {myTutor.preferredSubjects || "Qur'an & Tajweed"}</p>
+                                <p><strong>Fluent Languages:</strong> {myTutor.languagesSpoken?.join(', ') || 'Arabic'}</p>
+                                <p><strong>Professional Introduction:</strong></p>
+                                <p className="text-[11px] italic text-slate-500 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-100">
+                                  "{myTutor.experienceDesc?.substring(0, 200) || "Assalamu Alaikum. I am dedicated to guiding students through comprehensive Tajweed rules and Quranic memorisation milestones."}..."
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        }
                         return (
-                          <div key={student.id} className="p-4 bg-slate-50 rounded-2xl border space-y-3 text-xs animate-fadeIn">
-                            <span className="font-bold text-slate-900 block">{student.fullName} • Schedule: {schedDays.join(', ') || 'none'}</span>
-                            
-                            <div className="grid grid-cols-7 gap-1 text-center text-[9px] bg-white p-3 rounded-xl border">
+                          <p className="text-xs text-slate-400 italic">No tutor is assigned to your profile yet.</p>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                      <h3 className="font-extrabold text-[#0B6E4F] text-base">My Weekly Lesson Schedule</h3>
+                      {(() => {
+                        const link = assignments.find(a => a.studentId === studentUser.id);
+                        const schedDays = classes.filter(c => c.studentId === studentUser.id && c.tutorId === link?.tutorId).map(c => c.day);
+                        return (
+                          <div className="space-y-4">
+                            <div className="bg-slate-50 p-3.5 rounded-xl text-xs space-y-1">
+                              <span className="font-bold block text-slate-700">Scheduled Days:</span>
+                              {schedDays.length > 0 ? (
+                                <p>Every: {schedDays.join(', ')}</p>
+                              ) : (
+                                <p className="italic text-slate-400">No active repeating timetable set by tutor.</p>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-7 gap-1 text-center text-[10px] bg-slate-50 p-3 rounded-xl border">
                               {WEEKDAYS.map(w => <div key={w} className="font-extrabold text-slate-400 py-1">{w.substr(0, 3)}</div>)}
                               {Array.from({ length: calendarMetrics.firstDayIndex }).map((_, idx) => <div key={`blank-${idx}`} className="bg-transparent"></div>)}
                               {Array.from({ length: calendarMetrics.daysCount }).map((_, idx) => {
@@ -2544,434 +2764,170 @@ export default function App() {
                                 const isScheduled = schedDays.includes(weekdayName);
 
                                 const dateStr = `${attendanceYear}-${String(calendarMetrics.monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-                                const record = attendanceRecords.find(r => r.studentId === student.id && r.date === dateStr);
+                                const record = attendanceRecords.find(r => r.studentId === studentUser.id && r.date === dateStr);
 
-                                let bgStyle = "bg-slate-50/55 text-slate-300 border-slate-100";
+                                let bgStyle = "bg-transparent text-slate-300";
                                 if (isScheduled) {
-                                  bgStyle = "bg-slate-100 text-slate-700 border-slate-200";
-                                  if (record?.status === 'present') bgStyle = "bg-emerald-600 text-white font-bold";
-                                  if (record?.status === 'absent') bgStyle = "bg-red-600 text-white font-bold";
+                                  bgStyle = "bg-slate-200 text-slate-800 font-bold border-slate-300";
+                                  if (record?.status === 'present') bgStyle = "bg-emerald-600 text-white font-black scale-105";
+                                  if (record?.status === 'absent') bgStyle = "bg-red-600 text-white font-black scale-105";
                                 }
 
                                 return (
-                                  <div key={`day-${dayNum}`} className={`py-1.5 rounded border ${bgStyle}`}>
-                                    <span className="block font-bold">{dayNum}</span>
+                                  <div key={`day-${dayNum}`} className={`py-2 rounded border ${bgStyle}`}>
+                                    <span className="block">{dayNum}</span>
                                   </div>
                                 );
                               })}
                             </div>
                           </div>
                         );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TUTOR PORTAL TAB 3: HOMEWORK & FILE ATTACHMENTS */}
-              {tutorActiveTab === 'assignments' && (
-                <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
-                  <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-slate-900 text-base">Deploy Homework Module</h3>
-                    <form onSubmit={handleCreateHomeworkAssignment} className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Select Student</label>
-                        <select required value={assignStudentId} onChange={(e) => setAssignStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
-                          <option value="">-- Choose Student --</option>
-                          {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
-                            <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Homework Title</label>
-                        <input required type="text" placeholder="Title" value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Description / Instructions</label>
-                        <textarea required placeholder="Instructions..." rows="3" value={assignDescription} onChange={(e) => setAssignDescription(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none"></textarea>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Due Date</label>
-                        <input type="date" value={assignDueDate} onChange={(e) => setAssignDueDate(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none" />
-                      </div>
-                      
-                      {/* NATIVE FILE PICKER */}
-                      <div className="p-3.5 bg-slate-50 border-2 border-dashed rounded-xl">
-                        <label className="block text-xs font-bold mb-1 text-[#0B6E4F]">Attach Lesson Resources (PDF, Doc, Image)</label>
-                        <input type="file" onChange={(e) => readUploadedFileAsBase64(e, setAssignFileBase64, setAssignFileName)} className="w-full text-xs mt-1" />
-                        {assignFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {assignFileName}</span>}
-                      </div>
-
-                      <button type="submit" className="w-full py-2 bg-[#0B6E4F] text-white font-bold text-xs rounded-lg transition shadow hover:bg-emerald-800">Deploy Assignment</button>
-                    </form>
-                  </div>
-
-                  <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-slate-900 text-base">Homework Submission Archives</h3>
-                    <div className="space-y-4">
-                      {studentAssignments.filter(hw => hw.tutorId === tutorUser.id).map(hw => {
-                        const s = students.find(std => std.id === hw.studentId);
-                        return (
-                          <div key={hw.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2 text-xs">
-                            <div className="flex justify-between items-center">
-                              <span className="font-extrabold text-slate-800">{hw.title}</span>
-                              <span className="px-2 py-0.5 bg-amber-50 rounded text-amber-700 font-bold">{hw.status}</span>
-                            </div>
-                            <p className="text-slate-500">Student: {s?.fullName || hw.studentId} | Due Date: {hw.dueDate}</p>
-                            <p className="text-slate-600 bg-white p-2.5 rounded-lg border">"{hw.description}"</p>
-                            
-                            {hw.attachmentBase64 && (
-                              <p className="text-[10px] text-[#0B6E4F] font-bold">📂 Tutor Attachment file: <a href={hw.attachmentBase64} download={hw.attachmentFile} className="underline">{hw.attachmentFile}</a></p>
-                            )}
-
-                            {hw.submission && (
-                              <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-800 space-y-1">
-                                <strong>Student response:</strong>
-                                <p className="italic">"{hw.submission}"</p>
-                                {hw.submissionBase64 && (
-                                  <p className="text-[10px] font-bold text-emerald-900">📥 Answer Document: <a href={hw.submissionBase64} download={hw.submissionFile} className="underline">{hw.submissionFile}</a></p>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TUTOR PORTAL TAB 4: SUBMIT MONTHLY REPORTS */}
-              {tutorActiveTab === 'reports' && (
-                <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
-                  <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-[#0B6E4F]/20 shadow-sm space-y-4">
-                    <div>
-                      <h3 className="font-extrabold text-slate-900 text-base">Submit Monthly Reports</h3>
-                      <p className="text-xs text-slate-400">Deploy reports for verification and parent approval.</p>
+                      })()}
                     </div>
 
-                    <form onSubmit={handleTutorSubmitMonthlyReport} className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Select Student *</label>
-                        <select required value={reportStudentId} onChange={(e) => setReportStudentId(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none">
-                          <option value="">-- Choose Student --</option>
-                          {students.filter(s => assignments.find(a => a.tutorId === tutorUser.id && a.studentId === s.id)).map(s => (
-                            <option key={s.id} value={s.id}>{s.fullName} ({s.id})</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Report Target Month *</label>
-                        <select value={reportMonth} onChange={(e) => setReportMonth(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg">
-                          {MONTHS_FULL_LIST.map(m => <option key={m} value={m}>{m}</option>)}
-                        </select>
-                      </div>
-
-                      {/* NATIVE FILE PICKER */}
-                      <div className="p-3.5 bg-slate-50 border-2 border-dashed rounded-xl">
-                        <label className="block text-xs font-bold mb-1 text-[#0B6E4F]">Upload Monthly Report (PDF, Image) *</label>
-                        <input required type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => readUploadedFileAsBase64(e, setReportFileBase64, setReportFileName)} className="w-full text-xs mt-1" />
-                        {reportFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {reportFileName}</span>}
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold mb-1 text-slate-600">Comments Section *</label>
-                        <textarea required rows="4" placeholder="Milestone details..." value={reportSummary} onChange={(e) => setReportSummary(e.target.value)} className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-none"></textarea>
-                      </div>
-
-                      <button type="submit" className="w-full py-2 bg-[#0B6E4F] hover:bg-emerald-800 text-white font-bold text-xs rounded-lg transition shadow">Deploy Report For Verification</button>
-                    </form>
                   </div>
+                )}
 
-                  <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-slate-900 text-base">Monthly Verified Log history</h3>
-                    <div className="space-y-3">
-                      {monthlyReports.filter(r => r.tutorId === tutorUser.id).map(rep => {
-                        const s = students.find(std => std.id === rep.studentId);
-                        return (
-                          <div key={rep.id} className="p-4 bg-slate-50 rounded-xl border text-xs space-y-2 animate-fadeIn">
-                            <div className="flex justify-between items-center">
-                              <span className="font-bold text-slate-800">Student: {s?.fullName || rep.studentId}</span>
-                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${rep.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{rep.status}</span>
-                            </div>
-                            <p className="text-slate-500 font-bold">Month: {rep.month} 2026</p>
-                            <p className="text-slate-600 bg-white p-2.5 rounded border">"Remarks: {rep.summary}"</p>
-                            <p className="text-[10px] text-slate-400">Attachment: {rep.fileName}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-            </div>
-          </section>
-        )}
-
-        {currentView === 'student-dashboard' && (
-          <section className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-6xl mx-auto space-y-8 animate-fadeIn">
-              
-              <div className="bg-gradient-to-r from-[#042C20] to-[#0B6E4F] text-white p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-md">
-                <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className="space-y-2">
-                    <span className="px-3 py-1 bg-amber-400/20 text-amber-300 rounded-full text-[10px] font-bold uppercase tracking-wider block w-max">Student Workspace</span>
-                    <h1 className="text-2xl sm:text-4xl font-extrabold">{studentUser?.fullName}</h1>
-                    <p className="text-xs text-emerald-100">ID: <strong className="text-amber-300 font-mono">{studentUser?.id}</strong> | Track: {studentUser?.level}</p>
-                  </div>
-                  <button onClick={() => { setStudentUser(null); setCurrentView('home'); }} className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition border">Logout student</button>
-                </div>
-              </div>
-
-              {/* TABS MENU */}
-              <div className="flex border-b border-slate-200 bg-white p-1 rounded-2xl shadow-sm overflow-x-auto">
-                {['my-tutor', 'announcements', 'reports', 'payments', 'homework', 'ai-scholar'].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setStudentActiveTab(tab)}
-                    className={`flex-1 py-3 px-4 text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-xl transition whitespace-nowrap ${
-                      studentActiveTab === tab ? 'bg-[#0B6E4F] text-white shadow-md' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {tab === 'my-tutor' ? '🕌 Tutor & schedule' : tab === 'announcements' ? '📢 Announcements' : tab === 'reports' ? '📝 Reports' : tab === 'payments' ? '💳 Tuition' : tab === 'homework' ? '📝 Homework' : '✨ Scholar AI'}
-                  </button>
-                ))}
-              </div>
-
-              {/* STUDENT TAB 1: TUTOR PRESENTATION (PRIVACY COMPLIANT) */}
-              {studentActiveTab === 'my-tutor' && (
-                <div className="grid md:grid-cols-12 gap-8 animate-fadeIn">
-                  
-                  {/* Tutor Info Privacy Updates - Hiding age, certs, personal email, referee contact */}
-                  <div className="md:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-slate-900 text-base">My Assigned Instructor</h3>
-                    {(() => {
-                      const link = assignments.find(a => a.studentId === studentUser.id);
-                      const myTutor = tutors.find(t => t.id === link?.tutorId);
-                      if (myTutor) {
-                        return (
-                          <div className="space-y-4 text-xs animate-fadeIn">
-                            <div className="flex items-center gap-4">
-                              <div className="w-16 h-16 bg-emerald-50 rounded-full border border-[#0B6E4F]/20 flex items-center justify-center text-3xl overflow-hidden">
-                                {myTutor.passportPhoto ? <img src={myTutor.passportPhoto} alt="Tutor avatar" className="w-full h-full object-cover" /> : "🕌"}
-                              </div>
-                              <div>
-                                <h4 className="font-extrabold text-slate-900 text-sm">{myTutor.fullName}</h4>
-                                <p className="text-slate-500 text-[10px]">Location: {myTutor.country}, {myTutor.state}</p>
-                              </div>
-                            </div>
-
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2 text-slate-600">
-                              <p><strong>Subjects Taught:</strong> {myTutor.preferredSubjects || "Qur'an & Tajweed"}</p>
-                              <p><strong>Fluent Languages:</strong> {myTutor.languagesSpoken?.join(', ') || 'Arabic'}</p>
-                              <p><strong>Professional Introduction:</strong></p>
-                              <p className="text-[11px] italic text-slate-500 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-100">
-                                "{myTutor.experienceDesc?.substring(0, 200) || "Assalamu Alaikum. I am dedicated to guiding students through comprehensive Tajweed rules and Quranic memorisation milestones."}..."
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      }
-                      return (
-                        <p className="text-xs text-slate-400 italic">No tutor is assigned to your profile yet.</p>
-                      );
-                    })()}
-                  </div>
-
-                  {/* TIMETABLE SYNC DISPLAY */}
-                  <div className="md:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <h3 className="font-extrabold text-[#0B6E4F] text-base">My Weekly Lesson Schedule</h3>
-                    {(() => {
-                      const link = assignments.find(a => a.studentId === studentUser.id);
-                      const schedDays = classes.filter(c => c.studentId === studentUser.id && c.tutorId === link?.tutorId).map(c => c.day);
-                      return (
-                        <div className="space-y-4">
-                          <div className="bg-slate-50 p-3.5 rounded-xl text-xs space-y-1">
-                            <span className="font-bold block text-slate-700">Scheduled Days:</span>
-                            {schedDays.length > 0 ? (
-                              <p>Every: {schedDays.join(', ')}</p>
-                            ) : (
-                              <p className="italic text-slate-400">No active repeating timetable set by tutor.</p>
-                            )}
-                          </div>
-
-                          <div className="grid grid-cols-7 gap-1 text-center text-[10px] bg-slate-50 p-3 rounded-xl border">
-                            {WEEKDAYS.map(w => <div key={w} className="font-extrabold text-slate-400 py-1">{w.substr(0, 3)}</div>)}
-                            {Array.from({ length: calendarMetrics.firstDayIndex }).map((_, idx) => <div key={`blank-${idx}`} className="bg-transparent"></div>)}
-                            {Array.from({ length: calendarMetrics.daysCount }).map((_, idx) => {
-                              const dayNum = idx + 1;
-                              const dObj = new Date(attendanceYear, calendarMetrics.monthIndex, dayNum);
-                              const weekdayName = WEEKDAYS[dObj.getDay()];
-                              const isScheduled = schedDays.includes(weekdayName);
-
-                              const dateStr = `${attendanceYear}-${String(calendarMetrics.monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-                              const record = attendanceRecords.find(r => r.studentId === studentUser.id && r.date === dateStr);
-
-                              let bgStyle = "bg-transparent text-slate-300";
-                              if (isScheduled) {
-                                bgStyle = "bg-slate-200 text-slate-800 font-bold border-slate-300";
-                                if (record?.status === 'present') bgStyle = "bg-emerald-600 text-white font-black scale-105";
-                                if (record?.status === 'absent') bgStyle = "bg-red-600 text-white font-black scale-105";
-                              }
-
-                              return (
-                                <div key={`day-${dayNum}`} className={`py-2 rounded border ${bgStyle}`}>
-                                  <span className="block">{dayNum}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-
-                </div>
-              )}
-
-              {/* STUDENT TAB 2: BULLETINS */}
-              {studentActiveTab === 'announcements' && (
-                <div className="space-y-4 animate-fadeIn">
-                  {announcements.map(ann => (
-                    <div key={ann.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2 animate-fadeIn">
-                      <span className="text-[10px] bg-emerald-50 text-[#0B6E4F] px-2 py-0.5 rounded font-extrabold uppercase tracking-wider block w-max">Public Academy Broadcast</span>
-                      <h3 className="font-extrabold text-slate-950 text-sm">{ann.title}</h3>
-                      <p className="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-4 rounded-xl border">{ann.content}</p>
-                    </div>
-                  ))}
-                  {announcements.length === 0 && (
-                    <p className="text-xs text-slate-400 italic text-center py-6">No bulletins dispatched.</p>
-                  )}
-                </div>
-              )}
-
-              {/* STUDENT TAB 3: REPORTS */}
-              {studentActiveTab === 'reports' && (
-                <div className="space-y-4 animate-fadeIn">
-                  {monthlyReports.filter(r => r.studentId === studentUser.id && r.status === 'Approved').map(rep => (
-                    <div key={rep.id} className="bg-white p-6 rounded-3xl border border-[#0B6E4F]/20 shadow-sm space-y-3 animate-fadeIn">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] bg-emerald-50 text-[#0B6E4F] px-2 py-0.5 rounded font-bold uppercase tracking-wider">Verified Progress Card</span>
-                        <span className="text-xs font-bold text-slate-500">{rep.month} 2026</span>
-                      </div>
-                      <p className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border italic font-mono">"Remarks: {rep.summary}"</p>
-                      {rep.fileBase64 && (
-                        <div className="pt-2 flex justify-between items-center text-xs border-t">
-                          <p className="font-bold text-[#0B6E4F]">📄 Document Name: {rep.fileName}</p>
-                          <a href={rep.fileBase64} download={rep.fileName} className="font-bold text-[#0B6E4F] hover:underline">Download PDF Progress Card ↓</a>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  {monthlyReports.filter(r => r.studentId === studentUser.id && r.status === 'Approved').length === 0 && (
-                    <p className="text-xs text-slate-400 italic text-center py-4">No verified Monthly Report card files are published on your profile ledger.</p>
-                  )}
-                </div>
-              )}
-
-              {/* STUDENT TAB 4: PAYMENTS */}
-              {studentActiveTab === 'payments' && (
-                <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
-                  <h3 className="font-bold text-slate-900 text-base">Tuition Payment Ledger</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    {MONTHS_FULL_LIST.slice(0, 12).map(m => {
-                      const pay = payments.find(p => p.studentId === studentUser.id && p.year === 2026 && p.month === m);
-                      const isPaid = pay?.status === "Paid";
-                      return (
-                        <div key={m} className={`p-4 rounded-xl border ${isPaid ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-850'}`}>
-                          <span className="block text-xs font-bold uppercase text-slate-400">{m} 2026</span>
-                          <span className="text-sm font-black block mt-2">{isPaid ? "✅ Paid" : "❌ Unpaid"}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* STUDENT TAB 5: HOMEWORK WORKSPACE & FILE UPLOADS */}
-              {studentActiveTab === 'homework' && (
-                <div className="space-y-4 animate-fadeIn">
-                  {studentAssignments.filter(hw => hw.studentId === studentUser.id).map(hw => (
-                    <div key={hw.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3 animate-fadeIn">
-                      <div className="flex justify-between items-center">
-                        <h4 className="font-extrabold text-slate-900 text-sm">{hw.title}</h4>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${hw.status === 'Submitted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{hw.status}</span>
-                      </div>
-                      <p className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border">"Tutor instructions: {hw.description}"</p>
-                      
-                      {hw.attachmentBase64 && (
-                        <div className="p-3 bg-[#0B6E4F]/5 rounded-xl border border-[#0B6E4F]/10 flex justify-between items-center text-xs">
-                          <span className="text-[#0B6E4F] font-bold">📄 Lesson Resource: {hw.attachmentFile}</span>
-                          <a href={hw.attachmentBase64} download={hw.attachmentFile} className="font-bold text-[#0B6E4F] hover:underline">Download Resource ↓</a>
-                        </div>
-                      )}
-
-                      {hw.submission ? (
-                        <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs space-y-1">
-                          <p className="font-bold text-emerald-800">Your Answer Submission:</p>
-                          <p className="italic text-emerald-700">"{hw.submission}"</p>
-                          {hw.submissionBase64 && (
-                            <p className="text-[10px] font-bold text-[#0B6E4F]">Uploaded Answer File: <a href={hw.submissionBase64} download={hw.submissionFile} className="underline">{hw.submissionFile}</a></p>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="space-y-3 pt-2">
-                          {homeworkSubmittingId === hw.id ? (
-                            <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border animate-fadeIn">
-                              <div>
-                                <label className="block text-xs font-bold mb-1 text-slate-600">Type Text Answer Response</label>
-                                <textarea placeholder="Type your response..." rows="3" value={homeworkSubmissionText} onChange={(e) => setHomeworkSubmissionText(e.target.value)} className="w-full text-xs p-2 bg-white border rounded-lg focus:outline-none"></textarea>
-                              </div>
-                              
-                              <div className="p-3 bg-white border rounded-lg">
-                                <label className="block text-xs font-bold mb-1 text-slate-600">Upload Answer Document (PDF, Image, Audio, Doc)</label>
-                                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.mp3,.docx" onChange={(e) => readUploadedFileAsBase64(e, setHomeworkSubFileBase64, setHomeworkSubFileName)} className="text-xs w-full" />
-                                {homeworkSubFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {homeworkSubFileName}</span>}
-                              </div>
-
-                              <div className="flex gap-2">
-                                <button onClick={() => submitHomeworkAssignmentResponse(hw.id)} className="px-3 py-1.5 bg-[#0B6E4F] text-white text-xs font-bold rounded-lg">Submit Homework Files</button>
-                                <button onClick={() => setHomeworkSubmittingId(null)} className="px-3 py-1.5 bg-slate-200 text-slate-600 text-xs rounded-lg">Cancel</button>
-                              </div>
-                            </div>
-                          ) : (
-                            <button onClick={() => setHomeworkSubmittingId(hw.id)} className="px-3 py-1.5 bg-[#0B6E4F] text-white text-xs font-bold rounded-lg">Submit Homework Response</button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  {studentAssignments.filter(hw => hw.studentId === studentUser.id).length === 0 && (
-                    <p className="text-xs text-slate-400 italic text-center py-6">No homework modules dispatched yet.</p>
-                  )}
-                </div>
-              )}
-
-              {/* STUDENT TAB 6: AI SCHOLAR ADVISOR */}
-              {studentActiveTab === 'ai-scholar' && (
-                <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
-                  <h3 className="font-extrabold text-slate-900 text-base">Islamic Scholar AI Advisor</h3>
-                  <div className="h-72 overflow-y-auto space-y-3 bg-slate-50 p-4 rounded-2xl border flex flex-col">
-                    {studentAiChat.map((msg, idx) => (
-                      <div key={idx} className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed ${msg.role === 'system' ? 'bg-[#0B6E4F]/10 text-slate-800 self-start' : msg.role === 'user' ? 'bg-[#0B6E4F] text-white self-end' : 'bg-amber-500/10 text-slate-800 self-start'}`}>
-                        {msg.text}
+                {/* STUDENT TAB 2: BULLETINS */}
+                {studentActiveTab === 'announcements' && (
+                  <div className="space-y-4 animate-fadeIn">
+                    {announcements.map(ann => (
+                      <div key={ann.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2 animate-fadeIn">
+                        <span className="text-[10px] bg-emerald-50 text-[#0B6E4F] px-2 py-0.5 rounded font-extrabold uppercase tracking-wider block w-max">Public Academy Broadcast</span>
+                        <h3 className="font-extrabold text-slate-955 text-sm">{ann.title}</h3>
+                        <p className="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-4 rounded-xl border">{ann.content}</p>
                       </div>
                     ))}
-                    {isStudentAiLoading && <div className="p-3 bg-slate-100 text-slate-600 rounded-xl text-xs animate-pulse">Analyzing rulings...</div>}
+                    {announcements.length === 0 && (
+                      <p className="text-xs text-slate-400 italic text-center py-6">No bulletins dispatched.</p>
+                    )}
                   </div>
-                  <div className="flex gap-2">
-                    <input type="text" placeholder="Ask about Madd rules, Hadith, or Fiqh worship rulings..." value={studentAiQuestion} onChange={(e) => setStudentAiQuestion(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendStudentAiQuestion()} className="flex-1 text-xs px-3 bg-slate-50 border rounded-xl focus:outline-none" />
-                    <button onClick={sendStudentAiQuestion} className="px-5 py-3 bg-[#0B6E4F] text-white font-bold rounded-xl text-xs">Ask Advisor</button>
-                  </div>
-                </div>
-              )}
+                )}
 
-            </div>
-          </section>
-        )}
+                {/* STUDENT TAB 3: REPORTS */}
+                {studentActiveTab === 'reports' && (
+                  <div className="space-y-4 animate-fadeIn">
+                    {monthlyReports.filter(r => r.studentId === studentUser.id && r.status === 'Approved').map(rep => (
+                      <div key={rep.id} className="bg-white p-6 rounded-3xl border border-[#0B6E4F]/20 shadow-sm space-y-3 animate-fadeIn">
+                        <div className="flex justify-between items-center">
+                          <span className="text-[10px] bg-emerald-50 text-[#0B6E4F] px-2 py-0.5 rounded font-bold uppercase tracking-wider">Verified Progress Card</span>
+                          <span className="text-xs font-bold text-slate-500">{rep.month} 2026</span>
+                        </div>
+                        <p className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border italic font-mono">"Remarks: {rep.summary}"</p>
+                        {rep.fileBase64 && (
+                          <div className="pt-2 flex justify-between items-center text-xs border-t">
+                            <p className="font-bold text-[#0B6E4F]">📄 Document Name: {rep.fileName}</p>
+                            <a href={rep.fileBase64} download={rep.fileName} className="font-bold text-[#0B6E4F] hover:underline">Download PDF Progress Card ↓</a>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {monthlyReports.filter(r => r.studentId === studentUser.id && r.status === 'Approved').length === 0 && (
+                      <p className="text-xs text-slate-400 italic text-center py-4">No verified Monthly Report card files are published on your profile ledger.</p>
+                    )}
+                  </div>
+                )}
+
+                {/* STUDENT TAB 4: PAYMENTS */}
+                {studentActiveTab === 'payments' && (
+                  <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
+                    <h3 className="font-bold text-slate-900 text-base">Tuition Payment Ledger</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      {MONTHS_FULL_LIST.slice(0, 12).map(m => {
+                        const pay = payments.find(p => p.studentId === studentUser.id && p.year === 2026 && p.month === m);
+                        const isPaid = pay?.status === "Paid";
+                        return (
+                          <div key={m} className={`p-4 rounded-xl border ${isPaid ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-850'}`}>
+                            <span className="block text-xs font-bold uppercase text-slate-400">{m} 2026</span>
+                            <span className="text-sm font-black block mt-2">{isPaid ? "✅ Paid" : "❌ Unpaid"}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* STUDENT TAB 5: HOMEWORK WORKSPACE & FILE UPLOADS */}
+                {studentActiveTab === 'homework' && (
+                  <div className="space-y-4 animate-fadeIn">
+                    {studentAssignments.filter(hw => hw.studentId === studentUser.id).map(hw => (
+                      <div key={hw.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3 animate-fadeIn">
+                        <div className="flex justify-between items-center">
+                          <h4 className="font-extrabold text-slate-900 text-sm">{hw.title}</h4>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${hw.status === 'Submitted' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>{hw.status}</span>
+                        </div>
+                        <p className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border">"Tutor instructions: {hw.description}"</p>
+                        
+                        {hw.attachmentBase64 && (
+                          <div className="p-3 bg-[#0B6E4F]/5 rounded-xl border border-[#0B6E4F]/10 flex justify-between items-center text-xs">
+                            <span className="text-[#0B6E4F] font-bold">📄 Lesson Resource: {hw.attachmentFile}</span>
+                            <a href={hw.attachmentBase64} download={hw.attachmentFile} className="font-bold text-[#0B6E4F] hover:underline">Download Resource ↓</a>
+                          </div>
+                        )}
+
+                        {hw.submission ? (
+                          <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-xs space-y-1">
+                            <p className="font-bold text-emerald-800">Your Answer Submission:</p>
+                            <p className="italic text-emerald-700">"{hw.submission}"</p>
+                            {hw.submissionBase64 && (
+                              <p className="text-[10px] font-bold text-[#0B6E4F]">Uploaded Answer File: <a href={hw.submissionBase64} download={hw.submissionFile} className="underline">{hw.submissionFile}</a></p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-3 pt-2">
+                            {homeworkSubmittingId === hw.id ? (
+                              <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border animate-fadeIn">
+                                <div>
+                                  <label className="block text-xs font-bold mb-1 text-slate-600">Type Text Answer Response</label>
+                                  <textarea placeholder="Type your response..." rows="3" value={homeworkSubmissionText} onChange={(e) => setHomeworkSubmissionText(e.target.value)} className="w-full text-xs p-2 bg-white border rounded-lg focus:outline-none"></textarea>
+                                </div>
+                                
+                                <div className="p-3 bg-white border rounded-lg">
+                                  <label className="block text-xs font-bold mb-1 text-slate-600">Upload Answer Document</label>
+                                  <input type="file" accept=".pdf,.png,.jpg,.jpeg,.mp3,.docx" onChange={(e) => readUploadedFileAsBase64(e, setHomeworkSubFileBase64, setHomeworkSubFileName)} className="text-xs w-full" />
+                                  {homeworkSubFileName && <span className="text-[10px] text-emerald-600 font-bold block mt-1">Attached: {homeworkSubFileName}</span>}
+                                </div>
+
+                                <div className="flex gap-2">
+                                  <button onClick={() => submitHomeworkAssignmentResponse(hw.id)} className="px-3 py-1.5 bg-[#0B6E4F] text-white text-xs font-bold rounded-lg">Submit Homework Files</button>
+                                  <button onClick={() => setHomeworkSubmittingId(null)} className="px-3 py-1.5 bg-slate-200 text-slate-600 text-xs rounded-lg">Cancel</button>
+                                </div>
+                              </div>
+                            ) : (
+                              <button onClick={() => setHomeworkSubmittingId(hw.id)} className="px-3 py-1.5 bg-[#0B6E4F] text-white text-xs font-bold rounded-lg">Submit Homework Response</button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {studentAssignments.filter(hw => hw.studentId === studentUser.id).length === 0 && (
+                      <p className="text-xs text-slate-400 italic text-center py-6">No homework modules dispatched yet.</p>
+                    )}
+                  </div>
+                )}
+
+                {/* STUDENT TAB 6: AI SCHOLAR ADVISOR */}
+                {studentActiveTab === 'ai-scholar' && (
+                  <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
+                    <h3 className="font-extrabold text-slate-900 text-base">Islamic Scholar AI Advisor</h3>
+                    <div className="h-72 overflow-y-auto space-y-3 bg-slate-50 p-4 rounded-2xl border flex flex-col">
+                      {studentAiChat.map((msg, idx) => (
+                        <div key={idx} className={`max-w-[85%] p-3.5 rounded-2xl text-xs leading-relaxed ${msg.role === 'system' ? 'bg-[#0B6E4F]/10 text-slate-800 self-start' : msg.role === 'user' ? 'bg-[#0B6E4F] text-white self-end' : 'bg-amber-500/10 text-slate-800 self-start'}`}>
+                          {msg.text}
+                        </div>
+                      ))}
+                      {isStudentAiLoading && <div className="p-3 bg-slate-100 text-slate-600 rounded-xl text-xs animate-pulse">Analyzing rulings...</div>}
+                    </div>
+                    <div className="flex gap-2">
+                      <input type="text" placeholder="Ask about Madd rules, Hadith, or Fiqh rulings..." value={studentAiQuestion} onChange={(e) => setStudentAiQuestion(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendStudentAiQuestion()} className="flex-1 text-xs px-3 bg-slate-50 border rounded-xl focus:outline-none" />
+                      <button onClick={sendStudentAiQuestion} className="px-5 py-3 bg-[#0B6E4F] text-white font-bold rounded-xl text-xs">Ask Advisor</button>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </section>
+          )}
 
       </main>
 
@@ -3013,7 +2969,6 @@ export default function App() {
         </div>
         <div className="max-w-7xl mx-auto pt-8 border-t border-emerald-950 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-emerald-400">
           <p>© 2026 Daarul Hikmah Int'l Academy. All rights reserved. Registered Islamic Online Institution.</p>
-          {/* Secured administrative login placed solely here */}
           <button onClick={() => setCurrentView('admin-login')} className="text-[10px] uppercase font-bold tracking-widest text-[#0B6E4F] hover:text-[#10B981] transition">
             [ Workspace Administration Gatekeeper ]
           </button>
